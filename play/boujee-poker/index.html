@@ -119,6 +119,14 @@
       remember('loading');
       count('start');
       if (phone) {
+        // the music is streamed on a phone (Plugins/WebGL/WebMusic.jslib): its player is made now, while the tap that
+        // started the game still lets a page start sound (a browser refuses sound a page starts on its own)
+        try {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          window.bpMusicEl = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=');
+          window.bpMusicEl.play().catch(function () { });
+          if (Ctx) { window.bpMusicCtx = new Ctx(); window.bpMusicCtx.resume(); }
+        } catch (e) { }
         // the canvas means nothing to a phone's screen reader: it is left out, so swiping finds only the game's choices
         canvas.setAttribute('aria-hidden', 'true');
         canvas.removeAttribute('role');
@@ -138,6 +146,9 @@
           companyName: "PlayToEnjoy Titans",
           productName: "Boujee Poker",
           productVersion: "0.1.0",
+          // the player's record (name, points, stats, look, purchases) is a file: kept in the browser's storage as soon as it
+          // changes (without this a browser player started from nothing every visit)
+          autoSyncPersistentDataPath: true,
           // a phone's very sharp screen (three pixels a point) would make the game draw nine times the pixels: two at most
           devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
         }, function (p) {
