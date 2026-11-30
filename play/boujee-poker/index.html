@@ -19,7 +19,18 @@
     #stage { flex: 1; position: relative; min-height: 300px; }
     #unity-canvas { width: 100%; height: 100%; display: block; background: #1c0716; }
     #bp-caption { padding: 8px 20px; min-height: 1.5em; color: #e6d9c5; }
+    /* a phone: a compact top line, so the table has the screen */
+    @media (max-width: 700px) {
+      header { padding: 4px 10px; gap: 8px 12px; }
+      h1 { font-size: 1.1em; }
+      #bp-back { font-size: 0.85em; }
+      #start { font-size: 1em; padding: 6px 14px; margin: 2px 0; }
+      #bp-status { font-size: 0.85em; }
+      #bp-caption { padding: 4px 10px; font-size: 0.9em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; min-height: 0; }
+    }
     .sr { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+    /* the game's choices for a phone's screen reader: hidden from sight but on the screen, so VoiceOver can reach them */
+    #bp-list { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -34,10 +45,13 @@
        through the menus, Enter chooses, Escape goes back, Tab explains, P repeats. At the table: C check or call, F fold,
        R raise, A all in, H your cards, T the table. To leave the game and read this page again, press Escape and then
        choose Leave, or use your screen reader's own key to leave focus mode.</p>
+    <p>On a phone with VoiceOver or TalkBack on: choose Start the game, then swipe right to reach the game's choices, double tap
+       to choose, and swipe up or down on a setting or the raise to change it.</p>
     </div>
     <button id="start" type="button">Start the game</button>
     <div id="bp-status" role="status" aria-live="polite"></div>
   </header>
+  <div id="bp-list" role="group" aria-label="The game"></div>
   <div id="stage">
     <canvas id="unity-canvas" tabindex="-1" role="application" aria-label="Boujee Poker. The game speaks through your screen reader."></canvas>
   </div>
@@ -69,6 +83,8 @@
           companyName: "PlayToEnjoy Titans",
           productName: "Boujee Poker",
           productVersion: "0.1.0",
+          // a phone's very sharp screen (three pixels a point) would make the game draw nine times the pixels: two at most
+          devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
         }, function (p) {
           var pct = Math.floor(p * 10) * 10;
           if (pct !== lastSaid && pct < 100) { lastSaid = pct; say('Loading, ' + pct + ' percent.'); }
