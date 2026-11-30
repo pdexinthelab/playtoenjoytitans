@@ -3,9 +3,6 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script>(function () { var l = location; if (/(^|\.)playtoenjoytitans\.com$/.test(l.hostname) && (l.protocol === 'http:' || l.hostname !== 'playtoenjoytitans.com')) { l.replace('https://playtoenjoytitans.com' + l.pathname + l.search + l.hash); } })();</script>
-  <script data-goatcounter="https://playtoenjoytitans.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-  <link rel="icon" href="../../images/logo-200.jpg">
   <title>Boujee Poker</title>
   <style>
     html, body { margin: 0; height: 100%; background: #1c0716; color: #f6efe2; font-family: system-ui, "Segoe UI", sans-serif; }
@@ -38,7 +35,7 @@
   <header>
     <h1>Boujee Poker</h1>
     <a id="bp-back" href="../../boujee-poker.html">Back to the PlayToEnjoy Titans website</a>
-    <div class="sr">
+    <div class="sr" id="bp-intro">
     <p>Glamorous Texas Hold'em for everyone. Play online with friends on phones and computers, or at your own table against
        the regulars. The game speaks through your own screen reader, and every line is also shown below the table.</p>
     <p>Choose Start the game. Your screen reader then goes into focus mode in the game, and the keys play: up and down move
@@ -64,21 +61,79 @@
     var button = document.getElementById('start');
     var status = document.getElementById('bp-status');
     var canvas = document.getElementById('unity-canvas');
-    var started = false, lastSaid = -1;
+    var intro = document.getElementById('bp-intro');
+    var started = false, ready = false, lastSaid = -1;
+    // a phone or a tablet (an iPad's Safari says it is a Mac): it loads the light copy of the game (Phone/), and with
+    // VoiceOver or TalkBack the game is played through the list of its choices on the page (#bp-list), never the canvas
+    var phone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var where = phone ? 'phone' : 'computer';
     function say(t) { status.textContent = t; }
+
+    // each step counted on the website's visit counter (GoatCounter, no cookies), so a problem on a real phone shows up
+    function count(step) {
+      var tries = 0;
+      (function send() {
+        try {
+          if (window.goatcounter && window.goatcounter.count) {
+            window.goatcounter.count({ path: 'boujee-poker/web/' + step + '/' + where, title: 'Boujee Poker ' + step + ' (' + where + ')', event: true });
+            return;
+          }
+        } catch (e) { return; }
+        if (++tries < 40) setTimeout(send, 250);
+      })();
+    }
+    function remember(v) { try { if (v) sessionStorage.setItem('bp-run', v); else sessionStorage.removeItem('bp-run'); } catch (e) { } }
+
+    // a phone's browser closes a page that runs short of memory and opens it again from the start: this page then says so
+    try {
+      var was = sessionStorage.getItem('bp-run');
+      if (was) {
+        remember(null);
+        say('Boujee Poker closed while it was ' + (was === 'ready' ? 'running' : 'loading') + '. The browser most likely ran short of memory. Close other tabs, then choose Start the game to try again.');
+        count('closed-while-' + was);
+      }
+    } catch (e) { }
+    window.addEventListener('pagehide', function () { remember(null); });
+
+    // VoiceOver or TalkBack to the game's choices: the item the game picked, or the first
+    function toList() {
+      var list = document.getElementById('bp-list');
+      if (!list) return false;
+      var el = list.querySelector('[data-index="' + list.dataset.focus + '"]') || list.querySelector('button, input');
+      if (!el) return false;
+      try { el.focus(); } catch (e) { }
+      return true;
+    }
+
+    var build = phone
+      ? { loader: 'Phone/WebPhone.loader.js', data: 'Phone/WebPhone.data', framework: 'Phone/WebPhone.framework.js', code: 'Phone/WebPhone.wasm' }
+      : { loader: 'Build/Web.loader.js', data: 'Build/Web.data.unityweb', framework: 'Build/Web.framework.js.unityweb', code: 'Build/Web.wasm.unityweb' };
+
     button.addEventListener('click', function () {
-      if (started) { canvas.focus(); return; }
+      if (started) {
+        if (!ready) return;
+        if (phone) toList(); else canvas.focus();
+        return;
+      }
       started = true;
+      remember('loading');
+      count('start');
+      if (phone) {
+        // the canvas means nothing to a phone's screen reader: it is left out, so swiping finds only the game's choices
+        canvas.setAttribute('aria-hidden', 'true');
+        canvas.removeAttribute('role');
+      }
       button.textContent = 'Loading';
       button.setAttribute('aria-disabled', 'true');
       say('Loading Boujee Poker. This can take a minute the first time.');
       var script = document.createElement('script');
-      script.src = 'Build/Web.loader.js';
+      script.src = build.loader;
+      script.onerror = function () { say('The game could not be fetched. Check the connection and try again.'); count('fetch-failed'); remember(null); started = false; button.textContent = 'Start the game'; button.removeAttribute('aria-disabled'); };
       script.onload = function () {
         createUnityInstance(canvas, {
-          dataUrl: 'Build/Web.data.unityweb',
-          frameworkUrl: 'Build/Web.framework.js.unityweb',
-          codeUrl: 'Build/Web.wasm.unityweb',
+          dataUrl: build.data,
+          frameworkUrl: build.framework,
+          codeUrl: build.code,
           streamingAssetsUrl: 'StreamingAssets',
           companyName: "PlayToEnjoy Titans",
           productName: "Boujee Poker",
@@ -88,14 +143,28 @@
         }, function (p) {
           var pct = Math.floor(p * 10) * 10;
           if (pct !== lastSaid && pct < 100) { lastSaid = pct; say('Loading, ' + pct + ' percent.'); }
-        }).then(function () {
+        }).then(function (unity) {
+          window.bpUnity = unity;
+          ready = true;
+          remember('ready');
+          count('ready');
           button.textContent = 'Back to the game';
           button.removeAttribute('aria-disabled');
-          say('Boujee Poker is ready.');
-          canvas.focus();
+          if (phone) {
+            if (intro) intro.setAttribute('aria-hidden', 'true');
+            say('Boujee Poker is ready. Its choices are next: swipe right, and double tap to choose.');
+            var tries = 0;
+            (function go() { if (!toList() && ++tries < 40) setTimeout(go, 250); })();
+          } else {
+            say('Boujee Poker is ready.');
+            canvas.focus();
+          }
         }).catch(function (e) {
           say('The game could not start in this browser: ' + e + '. Chrome, Edge, Firefox or Safari, up to date, works best.');
+          count('error');
+          remember(null);
           button.textContent = 'Start the game';
+          button.removeAttribute('aria-disabled');
           started = false;
         });
       };
