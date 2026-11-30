@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>(function () { var l = location; if (/(^|\.)playtoenjoytitans\.com$/.test(l.hostname) && (l.protocol === 'http:' || l.hostname !== 'playtoenjoytitans.com')) { l.replace('https://playtoenjoytitans.com' + l.pathname + l.search + l.hash); } })();</script>
+  <script data-goatcounter="https://playtoenjoytitans.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+  <link rel="icon" href="../../images/logo-200.jpg">
+  <title>Boujee Poker</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #1c0716; color: #f6efe2; font-family: system-ui, "Segoe UI", sans-serif; }
+    main { display: flex; flex-direction: column; height: 100%; }
+    header { padding: 6px 16px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 1.5em; color: #f0c25c; font-family: Georgia, serif; letter-spacing: 0.04em; }
+    p { margin: 4px 0; max-width: 70em; line-height: 1.45; }
+    #start { margin: 4px 0; font-size: 1.3em; padding: 12px 28px; border-radius: 10px; border: 2px solid #f0c25c; background: #3a1230; color: #ffe9b5; cursor: pointer; }
+    #bp-back { color: #f0c25c; }
+    #start:focus { outline: 3px solid #fff; outline-offset: 3px; }
+    #stage { flex: 1; position: relative; min-height: 300px; }
+    #unity-canvas { width: 100%; height: 100%; display: block; background: #1c0716; }
+    #bp-caption { padding: 8px 20px; min-height: 1.5em; color: #e6d9c5; }
+    .sr { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Boujee Poker</h1>
+    <a id="bp-back" href="../../boujee-poker.html">Back to the PlayToEnjoy Titans website</a>
+    <div class="sr">
+    <p>Glamorous Texas Hold'em for everyone. Play online with friends on phones and computers, or at your own table against
+       the regulars. The game speaks through your own screen reader, and every line is also shown below the table.</p>
+    <p>Choose Start the game. Your screen reader then goes into focus mode in the game, and the keys play: up and down move
+       through the menus, Enter chooses, Escape goes back, Tab explains, P repeats. At the table: C check or call, F fold,
+       R raise, A all in, H your cards, T the table. To leave the game and read this page again, press Escape and then
+       choose Leave, or use your screen reader's own key to leave focus mode.</p>
+    </div>
+    <button id="start" type="button">Start the game</button>
+    <div id="bp-status" role="status" aria-live="polite"></div>
+  </header>
+  <div id="stage">
+    <canvas id="unity-canvas" tabindex="-1" role="application" aria-label="Boujee Poker. The game speaks through your screen reader."></canvas>
+  </div>
+  <div id="bp-caption" aria-hidden="true"></div>
+  <div id="bp-say" class="sr" aria-live="polite" aria-atomic="true" role="status"></div>
+  <div id="bp-say-now" class="sr" aria-live="assertive" aria-atomic="true" role="alert"></div>
+</main>
+<script>
+  (function () {
+    var button = document.getElementById('start');
+    var status = document.getElementById('bp-status');
+    var canvas = document.getElementById('unity-canvas');
+    var started = false, lastSaid = -1;
+    function say(t) { status.textContent = t; }
+    button.addEventListener('click', function () {
+      if (started) { canvas.focus(); return; }
+      started = true;
+      button.textContent = 'Loading';
+      button.setAttribute('aria-disabled', 'true');
+      say('Loading Boujee Poker. This can take a minute the first time.');
+      var script = document.createElement('script');
+      script.src = 'Build/Web.loader.js';
+      script.onload = function () {
+        createUnityInstance(canvas, {
+          dataUrl: 'Build/Web.data.unityweb',
+          frameworkUrl: 'Build/Web.framework.js.unityweb',
+          codeUrl: 'Build/Web.wasm.unityweb',
+          streamingAssetsUrl: 'StreamingAssets',
+          companyName: "PlayToEnjoy Titans",
+          productName: "Boujee Poker",
+          productVersion: "0.1.0",
+        }, function (p) {
+          var pct = Math.floor(p * 10) * 10;
+          if (pct !== lastSaid && pct < 100) { lastSaid = pct; say('Loading, ' + pct + ' percent.'); }
+        }).then(function () {
+          button.textContent = 'Back to the game';
+          button.removeAttribute('aria-disabled');
+          say('Boujee Poker is ready.');
+          canvas.focus();
+        }).catch(function (e) {
+          say('The game could not start in this browser: ' + e + '. Chrome, Edge, Firefox or Safari, up to date, works best.');
+          button.textContent = 'Start the game';
+          started = false;
+        });
+      };
+      document.body.appendChild(script);
+    });
+  })();
+</script>
+</body>
+</html>
