@@ -64,6 +64,15 @@
   <div id="bp-say-now" class="sr" aria-live="assertive" aria-atomic="true" role="alert"></div>
 </main>
 <script>
+  // Keys typed into the page's own boxes (the game's typing box, #bp-ask) belong to the box: this listener is on the window,
+  // set up before the game's, so it hears each key first and keeps it from the game (which would otherwise take it, and
+  // the box would stay empty). The box still gets the key.
+  ['keydown', 'keypress', 'keyup'].forEach(function (t) {
+    window.addEventListener(t, function (e) {
+      var el = e.target;
+      if (el && el.id === 'bp-ask') e.stopImmediatePropagation();
+    }, true);
+  });
   (function () {
     var button = document.getElementById('start');
     var status = document.getElementById('bp-status');
