@@ -28,6 +28,12 @@
     .sr { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
     /* the game's choices for a phone's screen reader: hidden from sight but on the screen, so VoiceOver can reach them */
     #bp-list { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+    /* the game asks for words (a name, a code, a username or a password): a text box everyone sees, over the game */
+    #bp-list.bp-asking { position: fixed; left: 4%; right: 4%; top: 18%; width: auto; height: auto; overflow: visible; clip: auto; clip-path: none;
+      white-space: normal; z-index: 20; padding: 18px; background: #1b0f1d; border: 2px solid #e8c36a; border-radius: 14px; color: #f6efe2;
+      display: flex; flex-direction: column; gap: 12px; font-size: 20px; }
+    #bp-list.bp-asking input { font-size: 22px; padding: 10px; border-radius: 8px; border: 2px solid #e8c36a; background: #fffaf0; color: #1b0f1d; }
+    #bp-list.bp-asking button { font-size: 20px; padding: 10px; border-radius: 10px; border: 2px solid #e8c36a; background: #3a2140; color: #f6efe2; }
   </style>
 </head>
 <body>
