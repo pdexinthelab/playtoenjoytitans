@@ -73,6 +73,31 @@
       if (el && el.id === 'bp-ask') e.stopImmediatePropagation();
     }, true);
   });
+  // Voice chat's connections, kept so the game can tell when one has failed and join again (Plugins/WebGL/WebVoice.jslib)
+  (function () {
+    var O = window.RTCPeerConnection;
+    if (!O) return;
+    window.bpPcs = [];
+    var W = function (a, b) { var pc = new O(a, b); window.bpPcs.push(pc); return pc; };
+    W.prototype = O.prototype;
+    if (O.generateCertificate) W.generateCertificate = O.generateCertificate.bind(O);
+    window.RTCPeerConnection = W;
+  })();
+  // Voice chat (Unity's Vivox) plays each player's voice in an audio element it adds to the page. An iPhone's Safari may not
+  // start one by itself (it plays sound only after a tap, unless the microphone is in use): start each as it arrives, and
+  // any that are waiting at the next tap or key.
+  (function () {
+    function playVoices() {
+      var els = document.querySelectorAll('.vxaudiolist audio');
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        el.setAttribute('playsinline', '');
+        if (el.paused) { var pr = el.play(); if (pr && pr.catch) pr.catch(function () { }); }
+      }
+    }
+    new MutationObserver(function () { playVoices(); }).observe(document.documentElement, { childList: true, subtree: true });
+    ['click', 'touchend', 'keydown'].forEach(function (k) { document.addEventListener(k, playVoices, true); });
+  })();
   (function () {
     var button = document.getElementById('start');
     var status = document.getElementById('bp-status');
