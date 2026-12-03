@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>window.bpDataParts = 2;</script>
   <title>Boujee Poker</title>
   <style>
     html, body { margin: 0; height: 100%; background: #1c0716; color: #f6efe2; font-family: system-ui, "Segoe UI", sans-serif; }
@@ -150,6 +151,38 @@
       ? { loader: 'Phone/WebPhone.loader.js', data: 'Phone/WebPhone.data', framework: 'Phone/WebPhone.framework.js', code: 'Phone/WebPhone.wasm' }
       : { loader: 'Build/Web.loader.js', data: 'Build/Web.data.unityweb', framework: 'Build/Web.framework.js.unityweb', code: 'Build/Web.wasm.unityweb' };
 
+    // the website keeps every file under 100 MB (GitHub's limit), so there the computer copy's data is in parts
+    // (window.bpDataParts, set by Tools/web/to_website.py): they are fetched here and joined before the game starts
+    function fetchParts(n, progress) {
+      var sizes = [], loaded = [];
+      function one(i) {
+        return fetch(build.data + '.part' + (i + 1)).then(function (r) {
+          if (!r.ok) throw new Error('part ' + (i + 1) + ' ' + r.status);
+          sizes[i] = +r.headers.get('Content-Length') || 0; loaded[i] = 0;
+          if (!r.body || !r.body.getReader) return r.blob();
+          var reader = r.body.getReader(), chunks = [];
+          return (function pump() {
+            return reader.read().then(function (x) {
+              if (x.done) return new Blob(chunks);
+              chunks.push(x.value); loaded[i] += x.value.length;
+              var s = 0, l = 0;
+              for (var k = 0; k < n; k++) { s += sizes[k] || 0; l += loaded[k] || 0; }
+              if (s && sizes.length === n) progress(Math.min(l / s, 1));
+              return pump();
+            });
+          })();
+        });
+      }
+      var all = [];
+      for (var i = 0; i < n; i++) all.push(one(i));
+      return Promise.all(all).then(function (blobs) { return URL.createObjectURL(new Blob(blobs)); });
+    }
+
+    function sayLoading(f) {
+      var pct = Math.floor(f * 10) * 10;
+      if (pct > lastSaid && pct < 100) { lastSaid = pct; say('Loading, ' + pct + ' percent.'); }
+    }
+
     button.addEventListener('click', function () {
       if (started) {
         if (!ready) return;
@@ -177,10 +210,18 @@
       say('Loading Boujee Poker. This can take a minute the first time.');
       var script = document.createElement('script');
       script.src = build.loader;
-      script.onerror = function () { say('The game could not be fetched. Check the connection and try again.'); count('fetch-failed'); remember(null); started = false; button.textContent = 'Start the game'; button.removeAttribute('aria-disabled'); };
+      function failed() { say('The game could not be fetched. Check the connection and try again.'); count('fetch-failed'); remember(null); started = false; lastSaid = -1; button.textContent = 'Start the game'; button.removeAttribute('aria-disabled'); }
+      script.onerror = failed;
+      var parts = phone ? 0 : (window.bpDataParts || 0);
       script.onload = function () {
+        if (parts > 1) fetchParts(parts, function (f) { sayLoading(f * 0.8); }).then(function (url) { begin(url, 0.8); }, failed);
+        else begin(build.data, 0);
+      };
+      function begin(dataUrl, done) {
         createUnityInstance(canvas, {
-          dataUrl: build.data,
+          dataUrl: dataUrl,
+          // the joined parts are already in this page: Unity keeps no second copy of them in the browser's storage
+          cacheControl: function (url) { return /^blob:/.test(url) ? 'no-store' : (url === dataUrl || /\.bundle/.test(url) ? 'must-revalidate' : 'no-store'); },
           frameworkUrl: build.framework,
           codeUrl: build.code,
           streamingAssetsUrl: 'StreamingAssets',
@@ -193,8 +234,7 @@
           // a phone's very sharp screen (three pixels a point) would make the game draw nine times the pixels: two at most
           devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
         }, function (p) {
-          var pct = Math.floor(p * 10) * 10;
-          if (pct !== lastSaid && pct < 100) { lastSaid = pct; say('Loading, ' + pct + ' percent.'); }
+          sayLoading(done + p * (1 - done));
         }).then(function (unity) {
           window.bpUnity = unity;
           ready = true;
@@ -218,8 +258,9 @@
           button.textContent = 'Start the game';
           button.removeAttribute('aria-disabled');
           started = false;
+          lastSaid = -1;
         });
-      };
+      }
       document.body.appendChild(script);
     });
   })();
