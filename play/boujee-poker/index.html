@@ -87,6 +87,80 @@
     if (O.generateCertificate) W.generateCertificate = O.generateCertificate.bind(O);
     window.RTCPeerConnection = W;
   })();
+  // SOUND RETURN start (24 December 2026). A phone gives the sound to its keyboard's dictation and may never give it back: the
+  // host and the music stay silent, and voice chat's microphone stays dead with no sign to its player. Once the typing box has
+  // gone, whatever was stopped is started again. The microphone is asked for afresh and put in the old one's place, in Vivox's
+  // own stream too, so turning the microphone off still works, and one that was off stays off.
+  (function () {
+    var contexts = [], streams = [], wasRunning = [], since = 0, busy = false, micOn = false;
+    // The microphone sends only while the game says so (Net/TableVoice, WebVoiceMicJs), starting off. Vivox's own mute does
+    // nothing in a browser: "Microphone off" was said, and the others still heard it (found 24 December 2026).
+    function gate() { streams.forEach(function (e) { e.stream.getAudioTracks().forEach(function (t) { if (t.enabled !== micOn) t.enabled = micOn; }); }); }
+    window.bpMic = function (on) { micOn = !!on; gate(); };
+    ['AudioContext', 'webkitAudioContext'].forEach(function (name) {
+      var O = window[name];
+      if (!O || O.bpWrapped) return;
+      var W = function (options) { var c = options ? new O(options) : new O(); contexts.push(c); return c; };
+      W.prototype = O.prototype; W.bpWrapped = true;
+      window[name] = W;
+    });
+    var md = navigator.mediaDevices, ask = md && md.getUserMedia ? md.getUserMedia.bind(md) : null;
+    if (ask) md.getUserMedia = function (c) {
+      return ask(c).then(function (s) { if (c && c.audio && s.getAudioTracks().length) { streams.push({ stream: s, constraints: c }); gate(); } return s; });
+    };
+    // headphones without wires take seconds to change over after a dictation: nothing is touched until that has settled
+    if (md && md.addEventListener) md.addEventListener('devicechange', function () { since = Date.now(); });
+    function used(track) {
+      return (window.bpPcs || []).some(function (pc) {
+        return pc.signalingState !== 'closed' && pc.getSenders().some(function (s) { return s.track === track; });
+      });
+    }
+    function renew(entry, old) {
+      busy = true;
+      ask(entry.constraints).then(function (fresh) {
+        var track = fresh.getAudioTracks()[0];
+        track.enabled = false;                       // silent until it stands where the old one stood
+        var swaps = [];
+        (window.bpPcs || []).forEach(function (pc) {
+          if (pc.signalingState === 'closed') return;
+          pc.getSenders().forEach(function (s) { if (s.track === old) swaps.push(s.replaceTrack(track)); });
+        });
+        if (!swaps.length) { track.stop(); return; } // the player left the room meanwhile
+        return Promise.all(swaps).then(function () {
+          track.enabled = micOn;                     // off stays off, even if it was turned off this very moment
+          entry.stream.removeTrack(old); entry.stream.addTrack(track); old.stop();
+          console.log('[SoundReturn] the microphone is back' + (track.enabled ? '' : ', still off'));
+        }, function (e) { track.stop(); throw e; });
+      }).catch(function (e) { console.log('[SoundReturn] no microphone: ' + e); since = Date.now() + 15000; })
+        .then(function () { busy = false; });
+    }
+    function check() {
+      // never while the box is open (it would cut the dictation short) or the page is away
+      if (document.getElementById('bp-ask') || document.hidden) { since = Date.now(); return; }
+      if (Date.now() - since < 1000) return;
+      contexts.forEach(function (c, i) {
+        if (c.state === 'running') wasRunning[i] = true;
+        else if (c.state !== 'closed' && wasRunning[i]) c.resume().then(function () { console.log('[SoundReturn] sound is back'); }).catch(function () { });
+      });
+      var m = window.bpMusic;
+      if (m && m.wanted && !m.waiting && m.el.paused && !m.el.ended) {
+        m.waiting = true;                            // (if the browser refuses, the next tap starts it)
+        m.el.play().then(function () { m.waiting = false; console.log('[SoundReturn] music is back'); }).catch(function () { });
+      }
+      if (busy || !ask) return;
+      streams = streams.filter(function (e) {
+        var t = e.stream.getAudioTracks()[0];
+        if (!t || !used(t)) { if (t && t.readyState === 'ended') return false; return !!t; }
+        if (t.readyState === 'ended') { if (!busy) renew(e, t); }
+        else if (!t.muted) e.mutedAt = 0;            // (muted: the phone has it, not the player's own choice)
+        else if (!e.mutedAt) e.mutedAt = Date.now();
+        else if (Date.now() - e.mutedAt > 3000 && !busy) { e.mutedAt = 0; renew(e, t); }
+        return true;
+      });
+    }
+    setInterval(check, 500);
+  })();
+  // SOUND RETURN end
   // Voice chat (Unity's Vivox) plays each player's voice in an audio element it adds to the page. An iPhone's Safari may not
   // start one by itself (it plays sound only after a tap, unless the microphone is in use): start each as it arrives, and
   // any that are waiting at the next tap or key.
@@ -230,7 +304,7 @@
           streamingAssetsUrl: 'StreamingAssets',
           companyName: "PlayToEnjoy Titans",
           productName: "Boujee Poker",
-          productVersion: "1.0.51",
+          productVersion: "1.0.56",
           // the player's record (name, points, stats, look, purchases) is a file: kept in the browser's storage as soon as it
           // changes (without this a browser player started from nothing every visit)
           autoSyncPersistentDataPath: true,
