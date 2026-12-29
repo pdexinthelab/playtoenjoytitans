@@ -104,6 +104,12 @@
       W.prototype = O.prototype; W.bpWrapped = true;
       window[name] = W;
     });
+    // a browser with no microphone support at all: voice chat is told no, as when the player refuses, instead of an error that stops the game
+    if (!navigator.mediaDevices) try {
+      var none = function () { return Promise.reject(new DOMException('This browser has no microphone support', 'NotFoundError')); };
+      Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: none, enumerateDevices: function () { return Promise.resolve([]); },
+        addEventListener: function () {}, removeEventListener: function () {} } });
+    } catch (e) { console.warn('[Sound] ' + e); }
     var md = navigator.mediaDevices, ask = md && md.getUserMedia ? md.getUserMedia.bind(md) : null;
     if (ask) md.getUserMedia = function (c) {
       return ask(c).then(function (s) { if (c && c.audio && s.getAudioTracks().length) { streams.push({ stream: s, constraints: c }); gate(); } return s; });
@@ -304,7 +310,7 @@
           streamingAssetsUrl: 'StreamingAssets',
           companyName: "PlayToEnjoy Titans",
           productName: "Boujee Poker",
-          productVersion: "1.0.56",
+          productVersion: "1.0.63",
           // the player's record (name, points, stats, look, purchases) is a file: kept in the browser's storage as soon as it
           // changes (without this a browser player started from nothing every visit)
           autoSyncPersistentDataPath: true,
