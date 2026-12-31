@@ -57,7 +57,7 @@
     <div class="prose">
     <p>RCGAccess makes the side-scrolling beat &rsquo;em up River City Girls playable for blind and partially sighted players. It reads the menus, dialogue and pop-ups aloud, and sounds tell you where enemies, exits, items and people are. A navigator guides you to doors and story goals, or walks you there by itself.</p>
     <p>It is made by Grybyx, a blind retro gamer. It is free, and it is an unofficial fan mod, not connected with WayForward or Arc System Works. RCGAccess is Grybyx’s own mod, which we are proud to share here.</p>
-    <p>Version 0.5.5 is a beta, so it is not finished. Grybyx has tested it into the fourth area, Downtown, up to and including the boss Abobo. It comes with manuals in English and German.</p>
+    <p>Version 0.6.0 is a beta, so it is not finished. Grybyx has played it into the fourth area, Downtown, up to and including the boss Abobo, with an earlier version. The newest parts, and everything from Ocean Heights on, have not been played yet. The manual is in English and German.</p>
     </div>
     <h2>How it works: three steps</h2>
     <ol class="prose">
@@ -65,14 +65,14 @@
         <li><strong>Download the mod below</strong> and extract it into the game’s folder.</li>
         <li><strong>Start the game as usual.</strong> You will hear that RCGAccess is loaded, and its menu opens. Choose &ldquo;Save and close&rdquo; to start playing.</li>
     </ol>
-    <p class="updated">Last updated: 3 December 2026 (version 0.5.5, beta)</p>
+    <p class="updated">Last updated: 30 December 2026 (version 0.6.0, beta)</p>
     <section aria-labelledby="downloads-heading">
       <h2 id="downloads-heading">Downloads</h2>
       <p class="prose licence-note">RCGAccess is made by Grybyx and shared free under the MIT licence; the parts by other people that come with it keep their own licences. It belongs to Grybyx, not to PlayToEnjoy Titans. The download comes straight from <a href="https://github.com/grybyx/RCGAccess/releases">RCGAccess on GitHub</a>, which always has the newest version.</p>
       <h3>Mod</h3>
-      <p class="prose">Version 0.5.5 (beta), for Windows. You need River City Girls from Steam.</p>
+      <p class="prose">Version 0.6.0 (beta), for Windows. You need River City Girls from Steam.</p>
       <ul class="downloads">
-        <li><a class="download" href="https://github.com/grybyx/RCGAccess/releases/download/V0.5.5/RCGAccess_0.5.5.zip" data-goatcounter-click="download/mod-rcgaccess/mod/windows" data-goatcounter-title="mod-rcgaccess mod Windows"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M0 0h7.5v7.5H0zM8.5 0H16v7.5H8.5zM0 8.5h7.5V16H0zM8.5 8.5H16V16H8.5z"/></svg><span>Download for Windows</span></a><span class="file-note">Zip file, about 1.3 MB.</span></li>
+        <li><a class="download" href="https://github.com/grybyx/RCGAccess/releases/download/V0.6.0/RCGAccess_0.6.0.zip" data-goatcounter-click="download/mod-rcgaccess/mod/windows" data-goatcounter-title="mod-rcgaccess mod Windows"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M0 0h7.5v7.5H0zM8.5 0H16v7.5H8.5zM0 8.5h7.5V16H0zM8.5 8.5H16V16H8.5z"/></svg><span>Download for Windows</span></a><span class="file-note">Zip file, about 1.4 MB.</span></li>
       </ul>
       <h3>How to install</h3>
       <p>Choosing the download link starts the download straight away, and the zip file goes into your Downloads folder.</p>
@@ -94,7 +94,7 @@
     </section>
     <section aria-labelledby="controls-heading">
       <h2 id="controls-heading">Controls</h2>
-      <p>These are the mod’s main controls. The full list is in the manual in the download, RCGAccess_README_EN.txt.</p>
+      <p>These are the mod’s main controls. The full list is in the manual in the download, RCGAccess_README.txt.</p>
       <div class="table-wrap" role="region" aria-labelledby="controls-heading" tabindex="0">
       <table>
         <thead>
@@ -111,7 +111,8 @@
           <tr><th scope="row">Sound that marks the target on or off</th><td>F8</td><td>Hold the right stick</td></tr>
           <tr><th scope="row">Read the screen</th><td>F2</td><td>None</td></tr>
           <tr><th scope="row">Repeat the current choice</th><td>F3</td><td>None</td></tr>
-          <tr><th scope="row">Active quests and where they are</th><td>Shift+F3</td><td>None</td></tr>
+          <tr><th scope="row">Next step of the story, the way there, and quests</th><td>Shift+F3</td><td>None</td></tr>
+          <tr><th scope="row">Describe the picture, if switched on</th><td>Shift+F11</td><td>Press both sticks, then add LB and RB</td></tr>
           <tr><th scope="row">Stop speech</th><td>Ctrl on its own, or F10</td><td>None</td></tr>
           <tr><th scope="row">Repeat speech</th><td>F9</td><td>None</td></tr>
         </tbody>
@@ -125,10 +126,12 @@
         <li>Every page of the phone in the pause menu: your character, the map, moves with their full button presses, and recruits.</li>
         <li>An enemy sound from the side of the nearest enemy: faster as they come closer, and higher when your attacks will hit.</li>
         <li>Warnings before attacks, and tones for damage, healing and low health.</li>
-        <li>A navigator to exits, doors, shops, people, items, bus stops and side quests.</li>
+        <li>A navigator to exits, doors, shops, people, items, bus stops and side quests. It knows the whole room map and the next step of the story.</li>
         <li>Shops say your money and what you cannot afford.</li>
-        <li>Bosses have their own sound, and their moves are announced.</li>
+        <li>Bosses have their own sound, and their moves are announced, with a tip the first time.</li>
+        <li>Comic scenes, the intro and boss entrances described in short sentences.</li>
         <li>Optional help: less damage or none, stronger hits on bosses, and easier boss and quest tasks.</li>
+        <li>Describe the picture on request: switched off at first. When you turn it on, an AI on your own computer describes what is on the screen. Its files (1.25 or 3.3 GB) are only downloaded after you agree, and no picture is sent to the internet. It can be wrong.</li>
         <li>Every feature can be switched on or off, every sound has its own volume, and you can listen to all the sounds in the mod’s menu.</li>
       </ul>
     </section>
