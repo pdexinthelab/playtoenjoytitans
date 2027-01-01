@@ -322,6 +322,40 @@ video.trailer {
   box-shadow: var(--shadow);
 }
 
+/* Donate page: a glowing panel and a molten gold button (dark words on gold in both colour schemes) */
+.donate-card {
+  max-width: 46rem;
+  margin: 1.75rem 0;
+  padding: 1.5rem 1.4rem 1.25rem;
+  text-align: center;
+  background: linear-gradient(160deg, var(--surface-2) 0%, var(--surface) 100%);
+  border: 2px solid var(--gold);
+  border-radius: 16px;
+  box-shadow: 0 0 34px rgba(61, 139, 255, .4);
+}
+.donate-card h2 { margin: 0 0 .5rem; color: var(--gold); }
+.donate-card p { margin: .5rem 0; }
+.donate-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+  margin: .75rem 0;
+  padding: 1rem 1.8rem;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #050914;
+  text-decoration: none;
+  background: linear-gradient(180deg, #ffd98f 0%, #ffbe55 55%, #f5a62e 100%);
+  border: 2px solid #683600;
+  border-radius: 999px;
+  box-shadow: 0 0 22px rgba(255, 190, 85, .55);
+  transition: box-shadow .2s;
+}
+.donate-button:hover { text-decoration: underline; box-shadow: 0 0 34px rgba(255, 190, 85, .9); }
+.donate-button:focus-visible { border-radius: 999px; }
+.donate-button svg { width: 1.9rem; height: 1.9rem; flex: none; fill: currentColor; }
+
 .big-link { font-size: 1.35rem; font-weight: 700; }
 .email-written { font-size: 1.25rem; font-weight: 600; word-break: break-all; }
 
@@ -359,4 +393,6 @@ tbody th { font-weight: 600; }
   .brand img { width: 60px; height: 60px; }
   .brand-name { font-size: 1.25rem; }
   .main-nav a { padding: .45rem .6rem; }
+  .donate-card { padding: 1.25rem .9rem 1rem; }
+  .donate-button { padding: .9rem 1.2rem; gap: .6rem; font-size: 1.25rem; }
 }
