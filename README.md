@@ -31,7 +31,7 @@ Plain HTML and CSS, no JavaScript (except one line in 404.html). Every page is a
    alt text, the synopsis, Last updated, the download links (Dropbox links ending in `dl=1`) and System requirements.
    Leave out the Full Game or Trial heading and its links if the game does not have one yet.
    Also change the Controls table, the Accessibility features list and the game's name in the Send feedback link.
-   For a Coming soon game copy `footy-27.html` instead (no downloads).
+   For a Coming soon game copy `footy-28.html` instead (no downloads).
 3. Put the game's picture in `images/` (16 by 9 shape, about 1280 by 720, saved as .jpg).
 4. In `index.html` copy one `<li class="game-card">` block and change it. Its alt text must be the same as on the game page.
 5. In `games.html` copy one `<li>` block and change it.
